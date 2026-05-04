@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  avatar    String?  @default("default-avatar.png")
+  bio       String?  @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  messages   Message[]
+  chats      ChatUser[]
+  createdChats Chat[] @relation("CreatedChats")
+  news       News[]
+}
+
+model Chat {
+  id        Int      @id @default(autoincrement())
+  name      String
+  type      String   @default("private")
+  creatorId Int
+  createdAt DateTime @default(now())
+  
+  creator User     @relation("CreatedChats", fields: [creatorId], references: [id])
+  users   ChatUser[]
+  messages Message[]
+}
+
+model ChatUser {
+  userId Int
+  chatId Int
+  joinedAt DateTime @default(now())
+  role     String   @default("member")
+  
+  user User @relation(fields: [userId], references: [id])
+  chat Chat @relation(fields: [chatId], references: [id])
+  
+  @@id([userId, chatId])
+}
+
+model Message {
+  id         Int      @id @default(autoincrement())
+  text       String
+  senderId   Int
+  chatId     Int
+  createdAt  DateTime @default(now())
+  
+  sender User @relation(fields: [senderId], references: [id])
+  chat   Chat @relation(fields: [chatId], references: [id])
+}
+
+model News {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  authorId  Int
+  image     String?  @default("default-news.jpg")
+  createdAt DateTime @default(now())
+  
+  author User @relation(fields: [authorId], references: [id])
+}
+
+model News {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  authorId  Int
+  author    User     @relation(fields: [authorId], references: [id])
+  image     String?  @default("default-news.jpg")
+  createdAt DateTime @default(now())
+}
